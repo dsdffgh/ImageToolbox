@@ -9488,4 +9488,20 @@
     <string name="texture_torsion_springs">Coil windings</string>
     <string name="texture_cuneiform_impressions">Wedge impressions</string>
     <string name="texture_anechoic_wedges">Anechoic wedges</string>
+    <string name="watermark_algorithm">Algorithm</string>
+    <string name="watermark_method_lsb" translatable="false">LSB</string>
+    <string name="watermark_method_fd">Frequency</string>
+    <string name="watermark_method_blind_dwt" translatable="false">DWT+DCT+SVD</string>
+    <string name="android_wm" translatable="false">AndroidWM</string>
+    <string name="image_seed">Image seed</string>
+    <string name="watermark_seed">Watermark seed</string>
+    <string name="watermark_extraction">Watermark Extraction</string>
+    <string name="watermark_extraction_sub">Extract hidden LSB or frequency-domain watermarks from images</string>
+    <string name="search_keywords_watermark_extraction">watermark extract detect hidden invisible blind dwt dct svd lsb steganography</string>
+    <string name="detection_method">Detection mode</string>
+    <string name="extraction_payload">Payload type</string>
+    <string name="wm_bit_length">Bit length</string>
+    <string name="wm_width">Width (px)</string>
+    <string name="wm_height">Height (px)</string>
+    <string name="no_hidden_watermark_found">No hidden watermark detected</string>
 </resources>

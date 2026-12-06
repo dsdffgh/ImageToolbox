@@ -176,6 +176,7 @@ import com.t8rin.imagetoolbox.core.ui.utils.navigation.Screen.SvgMaker
 import com.t8rin.imagetoolbox.core.ui.utils.navigation.Screen.TextureGeneration
 import com.t8rin.imagetoolbox.core.ui.utils.navigation.Screen.UsageStatistics
 import com.t8rin.imagetoolbox.core.ui.utils.navigation.Screen.WallpapersExport
+import com.t8rin.imagetoolbox.core.ui.utils.navigation.Screen.WatermarkDetection
 import com.t8rin.imagetoolbox.core.ui.utils.navigation.Screen.Watermarking
 import com.t8rin.imagetoolbox.core.ui.utils.navigation.Screen.WebpTools
 import com.t8rin.imagetoolbox.core.ui.utils.navigation.Screen.WeightResize
@@ -236,6 +237,7 @@ internal fun Screen.simpleName(): String = when (this) {
     is Screen.ThemeEditor -> "Theme_Editor"
     is SingleEdit -> "Single_Edit"
     is Watermarking -> "Watermarking"
+    is WatermarkDetection -> "Watermark_Extraction"
     is ArchiveTools -> "ArchiveTools"
     is SvgMaker -> "Svg"
     is SvgEditor -> "SVG_Editor"
@@ -350,6 +352,7 @@ internal fun Screen.icon(): ImageVector? = when (this) {
     is ResizeAndConvert -> Icons.Outlined.MultipleImageEdit
     is WeightResize -> Icons.Outlined.ImageWeight
     is Watermarking -> Icons.Outlined.Watermark
+    is WatermarkDetection -> Icons.Outlined.WatermarkAlt
     is ArchiveTools -> Icons.Outlined.FolderZip
     is SvgMaker -> Icons.Outlined.VectorPolyline
     is SvgEditor -> Icons.Outlined.RebaseEdit
@@ -457,6 +460,7 @@ internal fun Screen.twoToneIcon(): ImageVector? = when (this) {
     is ResizeAndConvert -> Icons.TwoTone.MultipleImageEdit
     is WeightResize -> Icons.TwoTone.ImageWeight
     is Watermarking -> Icons.TwoTone.Watermark
+    is WatermarkDetection -> Icons.TwoTone.WatermarkAlt
     is ArchiveTools -> Icons.TwoTone.FolderZip
     is SvgMaker -> Icons.TwoTone.VectorPolyline
     is SvgEditor -> Icons.TwoTone.RebaseEdit
@@ -593,6 +597,7 @@ private object ScreenConstantsImpl : ScreenConstants {
                 entries = listOfNotNull(
                     PickColorFromImage(),
                     RecognizeText(),
+                    WatermarkDetection(),
                     Compare(),
                     CompressionLab(),
                     DuplicateFinder(),
@@ -641,5 +646,5 @@ private object ScreenConstantsImpl : ScreenConstants {
             .sortedBy { it.id }
     }
 
-    override val FEATURES_COUNT = 113 + PdfTools.options.size
+    override val FEATURES_COUNT = 114 + PdfTools.options.size
 }

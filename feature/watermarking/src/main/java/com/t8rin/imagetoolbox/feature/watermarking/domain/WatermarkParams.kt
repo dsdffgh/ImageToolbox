@@ -174,15 +174,26 @@ data class TextParams(
     }
 }
 
+enum class DigitalWatermarkMethod {
+    LSB,
+    FrequencyDomain,
+    BlindDwtDctSvd
+}
+
 data class DigitalParams(
     val isInvisible: Boolean,
-    val isLSB: Boolean
+    val method: DigitalWatermarkMethod,
+    val passwordImg: Int = 1,
+    val passwordWm: Int = 1
 ) {
+    val isLSB: Boolean
+        get() = method == DigitalWatermarkMethod.LSB
+
     companion object {
         val Default by lazy {
             DigitalParams(
                 isInvisible = false,
-                isLSB = true
+                method = DigitalWatermarkMethod.LSB
             )
         }
     }

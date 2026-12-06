@@ -161,6 +161,7 @@ private fun Screen.searchKeywordsRes(): Int? = when (this) {
     is RecognizeText -> R.string.search_keywords_recognize_text
     is GradientMaker -> R.string.search_keywords_gradient_maker
     is Watermarking -> R.string.search_keywords_watermarking
+    is Screen.WatermarkDetection -> R.string.search_keywords_watermark_extraction
     is GifTools -> R.string.search_keywords_gif_tools
     is ApngTools -> R.string.search_keywords_apng_tools
     is ArchiveTools -> R.string.search_keywords_zip

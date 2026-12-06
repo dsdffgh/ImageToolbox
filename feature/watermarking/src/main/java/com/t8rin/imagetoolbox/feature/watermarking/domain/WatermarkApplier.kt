@@ -29,4 +29,9 @@ interface WatermarkApplier<I> {
         image: I
     ): HiddenWatermark?
 
+    suspend fun extractHiddenWatermark(
+        image: I,
+        method: WatermarkExtractionMethod
+    ): Result<HiddenWatermark?>
+
 }

@@ -22,19 +22,34 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.t8rin.imagetoolbox.core.resources.Icons
 import com.t8rin.imagetoolbox.core.resources.R
 import com.t8rin.imagetoolbox.core.resources.icons.DisabledVisible
-import com.t8rin.imagetoolbox.core.resources.icons.GraphicEq
+import com.t8rin.imagetoolbox.core.ui.widget.enhanced.EnhancedButtonGroup
 import com.t8rin.imagetoolbox.core.ui.widget.modifier.ShapeDefaults
+import com.t8rin.imagetoolbox.core.ui.widget.modifier.container
 import com.t8rin.imagetoolbox.core.ui.widget.preferences.PreferenceRowSwitch
+import com.t8rin.imagetoolbox.core.ui.widget.text.RoundedTextField
+import com.t8rin.imagetoolbox.feature.watermarking.domain.DigitalParams
+import com.t8rin.imagetoolbox.feature.watermarking.domain.DigitalWatermarkMethod
 import com.t8rin.imagetoolbox.feature.watermarking.domain.WatermarkParams
 import com.t8rin.imagetoolbox.feature.watermarking.domain.copy
 import com.t8rin.imagetoolbox.feature.watermarking.domain.digitalParams
@@ -68,33 +83,107 @@ internal fun DigitalParamsContent(
                         )
                     )
                 },
-                shape = if (isInvisible) {
-                    ShapeDefaults.default
-                } else {
-                    ShapeDefaults.bottom
-                },
+                shape = if (isInvisible) ShapeDefaults.top else ShapeDefaults.bottom,
                 containerColor = MaterialTheme.colorScheme.surface
             )
             AnimatedVisibility(visible = isInvisible) {
-                PreferenceRowSwitch(
-                    title = stringResource(id = R.string.use_lsb),
-                    subtitle = stringResource(id = R.string.use_lsb_sub),
-                    checked = digitalParams?.isLSB ?: false,
-                    startIcon = Icons.Outlined.GraphicEq,
-                    onClick = {
-                        onValueChange(
-                            params.copy(
-                                digitalParams = digitalParams?.copy(
-                                    isLSB = !digitalParams.isLSB
-                                )
-                            )
-                        )
-                    },
-                    shape = ShapeDefaults.large,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.padding(top = 4.dp)
+                digitalParams?.let { dp ->
+                    InvisibleMethodControls(
+                        digitalParams = dp,
+                        onDigitalParamsChange = { updated ->
+                            onValueChange(params.copy(digitalParams = updated))
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InvisibleMethodControls(
+    digitalParams: DigitalParams,
+    onDigitalParamsChange: (DigitalParams) -> Unit
+) {
+    val isBlind = digitalParams.method == DigitalWatermarkMethod.BlindDwtDctSvd
+
+    Column(
+        modifier = Modifier.padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        EnhancedButtonGroup(
+            modifier = Modifier.container(
+                shape = if (isBlind) ShapeDefaults.center else ShapeDefaults.bottom,
+                color = MaterialTheme.colorScheme.surface
+            ),
+            enabled = true,
+            title = stringResource(R.string.watermark_algorithm),
+            items = DigitalWatermarkMethod.entries.map { method ->
+                when (method) {
+                    DigitalWatermarkMethod.LSB -> stringResource(R.string.watermark_method_lsb)
+                    DigitalWatermarkMethod.FrequencyDomain -> stringResource(R.string.watermark_method_fd)
+                    DigitalWatermarkMethod.BlindDwtDctSvd -> stringResource(R.string.watermark_method_blind_dwt)
+                }
+            },
+            selectedIndex = DigitalWatermarkMethod.entries.indexOf(digitalParams.method),
+            onIndexChange = { index ->
+                DigitalWatermarkMethod.entries.getOrNull(index)?.let { method ->
+                    onDigitalParamsChange(digitalParams.copy(method = method))
+                }
+            },
+            inactiveButtonColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        )
+        AnimatedVisibility(visible = isBlind) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .container(
+                        shape = ShapeDefaults.bottom,
+                        color = MaterialTheme.colorScheme.surface,
+                        resultPadding = 12.dp
+                    ),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SeedTextField(
+                    value = digitalParams.passwordImg,
+                    label = stringResource(R.string.image_seed),
+                    onValueChange = { onDigitalParamsChange(digitalParams.copy(passwordImg = it)) },
+                    modifier = Modifier.weight(1f)
+                )
+                SeedTextField(
+                    value = digitalParams.passwordWm,
+                    label = stringResource(R.string.watermark_seed),
+                    onValueChange = { onDigitalParamsChange(digitalParams.copy(passwordWm = it)) },
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
     }
+}
+
+@Composable
+private fun SeedTextField(
+    value: Int,
+    label: String,
+    onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var text by remember { mutableStateOf(value.toString()) }
+    LaunchedEffect(value) {
+        if (text.toIntOrNull() != value) {
+            text = value.toString()
+        }
+    }
+    RoundedTextField(
+        modifier = modifier,
+        value = text,
+        onValueChange = { input ->
+            val filtered = input.filter(Char::isDigit)
+            text = filtered
+            filtered.toIntOrNull()?.let(onValueChange)
+        },
+        label = { Text(label) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+    )
 }
