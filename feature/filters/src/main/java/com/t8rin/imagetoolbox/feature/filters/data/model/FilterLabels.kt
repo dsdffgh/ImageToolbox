@@ -20,6 +20,7 @@ package com.t8rin.imagetoolbox.feature.filters.data.model
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.BlurEdgeMode
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.FadeSide
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.MirrorSide
+import com.t8rin.imagetoolbox.core.filters.domain.model.enums.NoiseResidualChannel
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.PaletteTransferSpace
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.PolarCoordinatesType
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.PopArtBlendingMode
@@ -88,4 +89,13 @@ internal val SpotHealMode.label: Int
     get() = when (this) {
         SpotHealMode.OpenCV -> R.string.opencv
         SpotHealMode.LaMa -> R.string.lama
+    }
+
+internal val NoiseResidualChannel.label: Int
+    get() = when (this) {
+        NoiseResidualChannel.RGB -> R.string.rgb
+        NoiseResidualChannel.Luminance -> R.string.luminance
+        NoiseResidualChannel.Red -> R.string.red
+        NoiseResidualChannel.Green -> R.string.green
+        NoiseResidualChannel.Blue -> R.string.blue
     }

@@ -34,6 +34,7 @@ import org.opencv.core.MatOfByte
 import org.opencv.core.MatOfInt
 import org.opencv.core.Rect
 import org.opencv.core.Scalar
+import org.opencv.core.Size
 import org.opencv.imgcodecs.Imgcodecs
 import org.opencv.imgproc.Imgproc
 import java.util.Random
@@ -44,6 +45,8 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 object ImageForensics : OpenCV() {
+
+    private const val MAX_NOISE_RESIDUAL_SIDE = 2048
 
     suspend fun errorLevelAnalysis(
         input: Bitmap,
@@ -290,6 +293,54 @@ object ImageForensics : OpenCV() {
             quantized.release()
             rectBuffer.release()
             dst.release()
+        }
+    }
+
+    suspend fun noiseResidual(
+        input: Bitmap,
+        kernelSize: Int = 7,
+        amplification: Float = 15f,
+        channel: NoiseResidualChannel = NoiseResidualChannel.RGB
+    ): Bitmap = coroutineScope {
+        ensureActive()
+        val k = kernelSize.coerceIn(3, 21).let { if (it % 2 == 0) it + 1 else it }
+        val src = input.toMat()
+        val rgb = Mat()
+        val blurred = Mat()
+        val outMat = Mat()
+        try {
+            Imgproc.cvtColor(src, rgb, Imgproc.COLOR_RGBA2RGB)
+            val maxSide = maxOf(rgb.cols(), rgb.rows())
+            if (maxSide > MAX_NOISE_RESIDUAL_SIDE) {
+                val scale = MAX_NOISE_RESIDUAL_SIDE.toDouble() / maxSide
+                Imgproc.resize(rgb, rgb, Size(), scale, scale, Imgproc.INTER_AREA)
+            }
+            Imgproc.medianBlur(rgb, blurred, k)
+            ensureActive()
+
+            val width = rgb.cols()
+            val height = rgb.rows()
+            val byteCount = width * height * 3
+            val rawBytes = ByteArray(byteCount)
+            val blurBytes = ByteArray(byteCount)
+            rgb.get(0, 0, rawBytes)
+            blurred.get(0, 0, blurBytes)
+
+            val outBytes = NoiseResidualMapper.mapResidualsToRgba(
+                rawRgb = rawBytes,
+                blurredRgb = blurBytes,
+                amplification = amplification,
+                channel = channel,
+                onCheckpoint = { ensureActive() }
+            )
+            outMat.create(height, width, CvType.CV_8UC4)
+            outMat.put(0, 0, outBytes)
+            outMat.toBitmap()
+        } finally {
+            src.release()
+            rgb.release()
+            blurred.release()
+            outMat.release()
         }
     }
 

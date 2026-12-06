@@ -9488,4 +9488,8 @@
     <string name="texture_torsion_springs">Coil windings</string>
     <string name="texture_cuneiform_impressions">Wedge impressions</string>
     <string name="texture_anechoic_wedges">Anechoic wedges</string>
+    <string name="noise_residual">Noise Residual</string>
+    <string name="filter_help_noise_residual">Extract and amplify high-frequency sensor noise by subtracting a median-blurred image, helping inspect local grain consistency across channels.</string>
+    <string name="channel">Channel</string>
+    <string name="red">Red</string>
 </resources>

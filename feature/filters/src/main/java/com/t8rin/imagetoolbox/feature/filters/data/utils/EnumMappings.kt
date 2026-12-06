@@ -21,6 +21,7 @@ import com.awxkee.aire.EdgeMode
 import com.awxkee.aire.PaletteTransferColorspace
 import com.awxkee.aire.TransferFunction
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.BlurEdgeMode
+import com.t8rin.imagetoolbox.core.filters.domain.model.enums.NoiseResidualChannel
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.PaletteTransferSpace
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.PopArtBlendingMode
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.TransferFunc
@@ -55,3 +56,12 @@ fun PopArtBlendingMode.toMode(): PopArtBlendMode = when (this) {
     PopArtBlendingMode.HSL_HUE -> PopArtBlendMode.HSL_HUE
     PopArtBlendingMode.DIFFERENCE -> PopArtBlendMode.DIFFERENCE
 }
+
+fun NoiseResidualChannel.toOpenCvChannel(): com.t8rin.opencv_tools.forensics.NoiseResidualChannel =
+    when (this) {
+        NoiseResidualChannel.RGB -> com.t8rin.opencv_tools.forensics.NoiseResidualChannel.RGB
+        NoiseResidualChannel.Luminance -> com.t8rin.opencv_tools.forensics.NoiseResidualChannel.LUMINANCE
+        NoiseResidualChannel.Red -> com.t8rin.opencv_tools.forensics.NoiseResidualChannel.RED
+        NoiseResidualChannel.Green -> com.t8rin.opencv_tools.forensics.NoiseResidualChannel.GREEN
+        NoiseResidualChannel.Blue -> com.t8rin.opencv_tools.forensics.NoiseResidualChannel.BLUE
+    }

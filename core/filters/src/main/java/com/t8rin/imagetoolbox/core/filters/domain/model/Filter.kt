@@ -30,6 +30,7 @@ import com.t8rin.imagetoolbox.core.filters.domain.model.enums.DisplacementBounda
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.DisplacementInterpolation
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.FadeSide
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.MirrorSide
+import com.t8rin.imagetoolbox.core.filters.domain.model.enums.NoiseResidualChannel
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.PaletteTransferSpace
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.PolarCoordinatesType
 import com.t8rin.imagetoolbox.core.filters.domain.model.enums.PopArtBlendingMode
@@ -2537,6 +2538,14 @@ interface Filter<Value : Any> : VisibilityOwner, ErrorOwner {
         interface Value : ParameterValue {
             val retain: Float
             val coefficent: Float
+        }
+    }
+
+    interface NoiseResidual : Filter<NoiseResidual.Value> {
+        interface Value : ParameterValue {
+            val radius: Float
+            val gain: Float
+            val channel: NoiseResidualChannel
         }
     }
 
